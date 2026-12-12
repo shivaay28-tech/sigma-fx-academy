@@ -1,6 +1,8 @@
 import { seedUsers } from '@/data/users'
-import { isSupabaseEnabled } from '@/services/backend'
+import { isMongoAuthEnabled, isMongoDataEnabled, isSupabaseEnabled } from '@/services/backend'
+import { currentAccessToken, dataRequest } from '@/services/dataApi'
 import { emptyPreferences, mapProfile } from '@/services/mappers'
+import { mongoAuth } from '@/services/mongoAuth'
 import { getSupabase } from '@/services/supabase'
 import { delay, readJson, writeJson } from '@/services/storage'
 import type { AuthResult, RegisterPayload, SessionUser, User } from '@/types'
@@ -52,6 +54,21 @@ function asRow(value: unknown): Record<string, unknown> | null {
 }
 
 async function loadProfile(userId: string, tries = 6): Promise<SessionUser | null> {
+  if (isMongoDataEnabled()) {
+    for (let attempt = 0; attempt < tries; attempt += 1) {
+      try {
+        const { user } = await dataRequest<{ user: SessionUser }>('GET', 'me')
+        if (user.id === userId) {
+          sessionUser = user
+          return user
+        }
+      } catch {
+        // retry below
+      }
+      await delay(250)
+    }
+    return null
+  }
   const sb = getSupabase()
   for (let attempt = 0; attempt < tries; attempt += 1) {
     const { data, error } = await sb.from('profiles').select('*').eq('id', userId).maybeSingle()
@@ -233,6 +250,13 @@ const cloudAuth = {
   },
 
   async login(email: string, password: string): Promise<AuthResult> {
+    if (isMongoAuthEnabled()) {
+      const result = await mongoAuth.signIn(email.trim().toLowerCase(), password)
+      if (!result.ok) return { ok: false, message: result.message }
+      const profile = await loadProfile(result.session.user.id)
+      if (!profile) return { ok: false, message: 'Signed in, but the profile could not be loaded. Try again in a moment.' }
+      return { ok: true, message: 'Welcome back.', user: profile }
+    }
     const sb = getSupabase()
     const { data, error } = await sb.auth.signInWithPassword({
       email: email.trim().toLowerCase(),
@@ -249,6 +273,21 @@ const cloudAuth = {
   },
 
   async register(payload: RegisterPayload): Promise<AuthResult> {
+    if (isMongoAuthEnabled()) {
+      const result = await mongoAuth.signUp({
+        email: payload.email.trim().toLowerCase(),
+        password: payload.password,
+        fullName: payload.fullName.trim(),
+        mobile: payload.mobile.trim(),
+        country: payload.country,
+        countryCode: payload.countryCode,
+      })
+      if (!result.ok) return { ok: false, message: result.message }
+      if (!result.session) return { ok: true, message: 'Check your email to confirm the account, then sign in.' }
+      const profile = await loadProfile(result.session.user.id)
+      if (!profile) return { ok: true, message: 'Account created. Sign in to continue.' }
+      return { ok: true, message: 'Your Academy account is ready.', user: profile }
+    }
     const sb = getSupabase()
     const { data, error } = await sb.auth.signUp({
       email: payload.email.trim().toLowerCase(),
@@ -280,6 +319,7 @@ const cloudAuth = {
   },
 
   async forgotPassword(email: string): Promise<AuthResult> {
+    if (isMongoAuthEnabled()) return mongoAuth.recover(email.trim().toLowerCase())
     const sb = getSupabase()
     const { error } = await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
       redirectTo: `${window.location.origin}/reset-password`,
@@ -291,7 +331,11 @@ const cloudAuth = {
     }
   },
 
-  async resetPassword(_token: string, password: string): Promise<AuthResult> {
+  async resetPassword(token: string, password: string): Promise<AuthResult> {
+    if (isMongoAuthEnabled()) {
+      if (!token) return { ok: false, message: 'Open the reset link from your email. This link is missing or has expired.' }
+      return mongoAuth.reset(token, password)
+    }
     const sb = getSupabase()
     const { data } = await sb.auth.getSession()
     if (!data.session) {
@@ -306,6 +350,19 @@ const cloudAuth = {
   },
 
   async updateProfile(userId: string, patch: Partial<SessionUser>) {
+    if (isMongoDataEnabled()) {
+      try {
+        const own = sessionUser?.id === userId
+        const { user } = own
+          ? await dataRequest<{ user: SessionUser }>('PATCH', 'me', { body: patch })
+          : await dataRequest<{ user: SessionUser }>('PATCH', 'users', { body: { ...patch, id: userId } })
+        if (sessionUser?.id === userId) sessionUser = user
+        userCache = userCache.map((item) => (item.id === userId ? user : item))
+        return user
+      } catch {
+        return sessionUser?.id === userId ? sessionUser : null
+      }
+    }
     const sb = getSupabase()
     const updates: Record<string, unknown> = {}
     if (patch.fullName !== undefined) updates.full_name = patch.fullName
@@ -327,9 +384,10 @@ const cloudAuth = {
   },
 
   async changePassword(userId: string, currentPassword: string, nextPassword: string): Promise<AuthResult> {
-    const sb = getSupabase()
     const current = sessionUser
     if (!current || current.id !== userId) return { ok: false, message: 'Account not found.' }
+    if (isMongoAuthEnabled()) return mongoAuth.changePassword(currentPassword, nextPassword)
+    const sb = getSupabase()
     const { error: signInError } = await sb.auth.signInWithPassword({
       email: current.email,
       password: currentPassword,
@@ -341,16 +399,17 @@ const cloudAuth = {
   },
 
   async logout() {
-    const sb = getSupabase()
     sessionUser = null
     userCache = []
-    await sb.auth.signOut()
+    if (isMongoAuthEnabled()) {
+      await mongoAuth.signOut()
+      return
+    }
+    await getSupabase().auth.signOut()
   },
 
   async createStudent(payload: CreateStudentPayload): Promise<AuthResult> {
-    const sb = getSupabase()
-    const { data } = await sb.auth.getSession()
-    const token = data.session?.access_token
+    const token = await currentAccessToken()
     if (!token) return { ok: false, message: 'Sign in as an admin to create students.' }
     const response = await fetch('/api/admin/users', {
       method: 'POST',
@@ -401,6 +460,14 @@ export const authService = {
       userCache = localAuth.listUsers()
       return sessionUser
     }
+    if (isMongoAuthEnabled()) {
+      const session = await mongoAuth.getSession()
+      if (!session) {
+        sessionUser = null
+        return null
+      }
+      return loadProfile(session.user.id)
+    }
     const sb = getSupabase()
     const { data } = await sb.auth.getSession()
     if (!data.session) {
@@ -412,6 +479,21 @@ export const authService = {
 
   onAuthChange(callback: (user: SessionUser | null) => void) {
     if (!isSupabaseEnabled()) return () => undefined
+    if (isMongoAuthEnabled()) {
+      let lastUserId: string | null = sessionUser?.id ?? null
+      return mongoAuth.onChange((session) => {
+        if (!session) {
+          lastUserId = null
+          sessionUser = null
+          callback(null)
+          return
+        }
+        // A renewed token for the same person needs no reload.
+        if (session.user.id === lastUserId && sessionUser?.id === lastUserId) return
+        lastUserId = session.user.id
+        void loadProfile(session.user.id).then(callback)
+      })
+    }
     const sb = getSupabase()
     const { data } = sb.auth.onAuthStateChange((_event, session) => {
       if (!session) {
@@ -427,6 +509,14 @@ export const authService = {
   async refreshUsers() {
     if (!isSupabaseEnabled()) {
       userCache = localAuth.listUsers()
+      return userCache
+    }
+    if (isMongoDataEnabled()) {
+      try {
+        userCache = (await dataRequest<{ users: SessionUser[] }>('GET', 'users')).users
+      } catch {
+        // keep the last list
+      }
       return userCache
     }
     const sb = getSupabase()
@@ -467,6 +557,17 @@ export const authService = {
 
   createStudent(payload: CreateStudentPayload) {
     return api().createStudent(payload)
+  },
+
+  /** Admins set a new password for a student (MongoDB sign-in only; there is no reset email). */
+  async adminSetPassword(userId: string, password: string): Promise<AuthResult> {
+    if (!isMongoAuthEnabled()) return { ok: false, message: 'Not available with this sign-in system.' }
+    try {
+      const result = await dataRequest<{ message: string }>('POST', 'auth/admin-password', { body: { userId, password } })
+      return { ok: true, message: result.message }
+    } catch (error) {
+      return { ok: false, message: error instanceof Error ? error.message : 'Could not set the password.' }
+    }
   },
 
   setQuestionsUsed(count: number) {

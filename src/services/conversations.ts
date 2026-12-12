@@ -1,5 +1,6 @@
 import { authService } from '@/services/auth'
-import { isSupabaseEnabled } from '@/services/backend'
+import { isMongoDataEnabled, isSupabaseEnabled } from '@/services/backend'
+import { dataRequest } from '@/services/dataApi'
 import { getSupabase } from '@/services/supabase'
 import { readJson, writeJson } from '@/services/storage'
 import type { AiConversation, AiMessage } from '@/types'
@@ -99,7 +100,27 @@ export const conversationService = {
     return Math.max(0, this.creditLimit(bonusQuestions) - this.used(userId))
   },
 
+  /** The server already counted this answer: only update the count shown on screen. */
+  async recordServerCharge(userId?: string) {
+    if (userId) {
+      authService.setQuestionsUsed((authService.current()?.questionsUsed ?? 0) + POINTS_PER_QUESTION)
+      return
+    }
+    const credits = loadCredits()
+    credits.guestUsed += POINTS_PER_QUESTION
+    writeJson(STORAGE_KEYS.questionCredits, credits)
+  },
+
   async consume(userId?: string) {
+    if (isMongoDataEnabled() && userId) {
+      try {
+        const { questionsUsed } = await dataRequest<{ questionsUsed: number }>('POST', 'engine/consume')
+        authService.setQuestionsUsed(questionsUsed)
+      } catch {
+        // The answer was already shown; a failed count is not retried.
+      }
+      return
+    }
     const cost = POINTS_PER_QUESTION
     if (isSupabaseEnabled() && userId) {
       const next = (authService.current()?.questionsUsed ?? 0) + cost

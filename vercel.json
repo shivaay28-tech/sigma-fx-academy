@@ -1,8 +1,12 @@
 {
   "rewrites": [
+    { "source": "/api/data/:path*", "destination": "/api/data?path=:path*" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "functions": {
+    "api/engine/chat.ts": {
+      "maxDuration": 60
+    },
     "api/engine/chart-label.ts": {
       "maxDuration": 60,
       "includeFiles": "{node_modules/tesseract.js/**,node_modules/tesseract.js-core/**}"

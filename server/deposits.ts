@@ -1,5 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { BRAND } from './brand.js'
+import { isMongoBackend } from './auth.js'
+import { handleDepositsMongo } from './data/admin.js'
 
 function json(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {
@@ -93,6 +95,7 @@ export async function recordDeposit(admin: SupabaseClient, baazexId: string, amo
 }
 
 export async function handleDeposits(request: Request) {
+  if (isMongoBackend()) return handleDepositsMongo(request)
   try {
     const admin = await requireStaff(request)
     if (request.method === 'GET') {
