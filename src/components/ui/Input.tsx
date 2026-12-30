@@ -33,7 +33,7 @@ export function Input({ label, error, hint, trailing, className, id, type, ...pr
         {isPassword ? (
           <button
             type="button"
-            className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-muted hover:text-ink"
+            className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-md text-muted hover:text-ink"
             onClick={() => setVisible((value) => !value)}
             aria-label={visible ? 'Hide password' : 'Show password'}
           >

@@ -14,11 +14,15 @@ import { aiService, formatChartLevels, isFollowUp } from '@/services/ai'
 import { conversationService, newMessage } from '@/services/conversations'
 import { formatLiveQuote, tradingViewService, type LiveQuote } from '@/services/tradingView'
 import type { AiAttachment, AiConversation } from '@/types'
-import { media } from '@/data/media'
 import { APP_NAME, DISCLAIMER, ENGINE_NAME, POINTS_PER_QUESTION } from '@/utils/constants'
 import { analysisTitle, uid } from '@/utils/format'
-import { Camera, Clapperboard, Copy, Menu, MonitorUp, NotebookPen, RefreshCw, Sparkles } from 'lucide-react'
+import { ArrowLeft, Camera, Clapperboard, Copy, Menu, MonitorUp, NotebookPen, RefreshCw, Sparkles } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+
+/** Phones and tablets cannot share a screen from a web page, even where the browser defines the function. */
+const canShareScreen =
+  typeof navigator.mediaDevices?.getDisplayMedia === 'function' && !window.matchMedia('(pointer: coarse)').matches
 
 export function EnginePage() {
   const { user } = useAuth()
@@ -640,23 +644,33 @@ export function EnginePage() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex min-w-0 items-center justify-between gap-2 border-b border-line px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
           <div className="flex min-w-0 items-center gap-2 text-sm">
-            <button type="button" className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-ink/80 hover:bg-baazex/8 md:hidden" onClick={() => setMobileNav(true)} aria-label="Open conversations">
+            <button type="button" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-ink/80 hover:bg-baazex/8 md:hidden" onClick={() => setMobileNav(true)} aria-label="Open conversations">
               <Menu className="h-5 w-5" />
             </button>
             <span className="h-2 w-2 shrink-0 rounded-full bg-success" />
             <span className="truncate font-semibold text-ink">{active?.title ?? 'New analysis'}</span>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <Link
+              to="/"
+              aria-label="Back to Academy"
+              className="inline-flex h-11 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-accent hover:bg-baazex/8 sm:h-9 sm:text-sm"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>
+                <span className="hidden sm:inline">Back to </span>Academy
+              </span>
+            </Link>
             <button
               type="button"
               onClick={() => setCreditsOpen(true)}
               title={`${remaining} of ${limit} points left. Each question uses ${POINTS_PER_QUESTION} points.`}
-              className="rounded-full border border-line bg-white px-2 py-1 text-[10px] font-semibold text-ink hover:border-baazex/40 sm:px-3 sm:text-[11px]"
+              className="min-h-11 rounded-full border border-line bg-white px-2 py-1 text-xs font-semibold text-ink hover:border-baazex/40 sm:min-h-0 sm:px-3"
             >
               {Math.floor(remaining / POINTS_PER_QUESTION)} questions left
               <span className="ml-1 hidden font-normal text-muted sm:inline">· {remaining}/{limit} pts</span>
             </button>
-            <span className="rounded-full border border-bright/30 bg-bright/10 px-2 py-1 text-[10px] font-semibold text-accent sm:px-3 sm:text-[11px]">
+            <span className="hidden rounded-full border border-bright/30 bg-bright/10 px-3 py-1 text-xs font-semibold text-accent sm:inline">
               Live
             </span>
           </div>
@@ -673,21 +687,24 @@ export function EnginePage() {
             style={{ background: 'radial-gradient(900px 320px at 50% -10%, rgb(var(--glow) / 0.2), transparent 58%)' }}
           />
           {empty ? (
-            <div className="relative mx-auto flex max-w-3xl flex-col items-center px-4 py-6 text-center sm:py-14">
-              <img
-                src={media.engine}
-                alt="Close view of a candlestick chart"
-                className="mb-6 h-36 w-full max-w-xl rounded-3xl object-cover shadow-card sm:h-44"
-              />
-              <h1 className="text-[1.65rem] leading-tight font-semibold tracking-tight text-ink sm:text-5xl">
+            <div className="relative mx-auto flex max-w-3xl flex-col items-center px-4 py-6 text-center">
+              <h1 className="text-[1.65rem] leading-tight font-semibold tracking-tight text-ink sm:text-4xl">
                 What are we <span className="text-accent">studying</span> today?
               </h1>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted sm:mt-4">
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
                 Ask about gold, crude oil, Nifty, Bank Nifty or any NSE share. The engine reads the live TradingView price and explains the trend, key levels and risk in plain language.
               </p>
-              <div className="mt-6 grid w-full grid-cols-2 gap-2.5 sm:mt-8 sm:gap-3">
-                <ActionCard icon={MonitorUp} title="Share my screen" text="Show your MCX or TradingView chart for pattern analysis" onClick={shareScreen} />
-                <ActionCard icon={Camera} title="Upload a chart" text="Screenshot from any platform" onClick={() => fileRef.current?.click()} />
+              <div className="mt-5 grid w-full grid-cols-2 gap-2.5 sm:gap-3">
+                <ActionCard
+                  icon={Camera}
+                  title="Upload a chart"
+                  text="Screenshot from any platform"
+                  wide={!canShareScreen}
+                  onClick={() => fileRef.current?.click()}
+                />
+                {canShareScreen ? (
+                  <ActionCard icon={MonitorUp} title="Share my screen" text="Show your MCX or TradingView chart for pattern analysis" onClick={shareScreen} />
+                ) : null}
                 <ActionCard icon={Clapperboard} title="Send a video" text="Upload a short clip of your chart for pattern analysis" onClick={() => videoRef.current?.click()} />
                 <ActionCard
                   icon={NotebookPen}
@@ -696,13 +713,13 @@ export function EnginePage() {
                   onClick={() => void sendPrompt("Today's brief for NIFTY, BANKNIFTY and GOLD")}
                 />
               </div>
-              <p className="mt-6 hidden max-w-2xl text-[11px] leading-relaxed text-muted sm:block">{DISCLAIMER}</p>
+              <p className="mt-6 hidden max-w-2xl text-xs leading-relaxed text-muted sm:block">{DISCLAIMER}</p>
             </div>
           ) : (
             <div className="relative mx-auto max-w-3xl space-y-7 px-3 py-6 sm:px-4 sm:py-8">
               {active?.messages.map((message, index) => (
                 <article key={message.id} className={message.role === 'user' ? 'ml-8 flex flex-col items-end sm:ml-16' : 'mr-1 sm:mr-6'}>
-                  <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold tracking-[0.14em] text-muted uppercase">
+                  <p className="mb-1.5 flex items-center gap-1.5 text-xs font-bold tracking-[0.14em] text-muted uppercase">
                     {message.role === 'user' ? null : <Sparkles className="h-3.5 w-3.5 text-accent" />}
                     {message.role === 'user' ? 'You' : ENGINE_NAME}
                   </p>
@@ -728,7 +745,7 @@ export function EnginePage() {
                     <div className="mt-2 flex gap-2">
                       <button
                         type="button"
-                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-muted hover:bg-baazex/8 hover:text-accent"
+                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-baazex/8 hover:text-accent"
                         onClick={() => {
                           void navigator.clipboard.writeText(message.content)
                           push('success', 'Copied')
@@ -739,7 +756,7 @@ export function EnginePage() {
                       {index === (active.messages.length - 1) ? (
                         <button
                           type="button"
-                          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-muted hover:bg-baazex/8 hover:text-accent"
+                          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-baazex/8 hover:text-accent"
                           onClick={() => void regenerate()}
                         >
                           <RefreshCw className="h-3 w-3" /> Regenerate
@@ -751,7 +768,7 @@ export function EnginePage() {
               ))}
               {sending ? (
                 <article className="mr-1 sm:mr-6">
-                  <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold tracking-[0.14em] text-muted uppercase">
+                  <p className="mb-1.5 flex items-center gap-1.5 text-xs font-bold tracking-[0.14em] text-muted uppercase">
                     <Sparkles className="h-3.5 w-3.5 text-accent" />
                     {ENGINE_NAME}
                   </p>
@@ -784,21 +801,6 @@ export function EnginePage() {
 
         <div className="border-t border-line px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4 sm:py-3">
           <LiveMarket symbol={instrument ?? 'NIFTY'} quotes={quotes} onSelect={setInstrument} />
-          <div className="mx-auto mb-3 hidden max-w-3xl gap-1.5 overflow-x-auto pb-1 sm:flex">
-            {instruments.map((item) => (
-              <button
-                key={item.symbol}
-                type="button"
-                onClick={() => {
-                  setInstrument(item.symbol)
-                  void sendPrompt(`Explain today's ${item.name} (${item.symbol}) chart: trend, key levels and risk.`)
-                }}
-                className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${instrument === item.symbol ? 'border-bright bg-bright/15 text-accent' : 'border-line text-muted hover:text-accent'}`}
-              >
-                {item.symbol}
-              </button>
-            ))}
-          </div>
           <video ref={screenCaptureRef} muted playsInline autoPlay className="pointer-events-none fixed h-px w-px opacity-0" />
           {sharingScreen && !analysisPopup ? (
             <div className="mx-auto mb-3 flex max-w-3xl flex-wrap items-center gap-3 rounded-2xl border border-line bg-white p-3">
@@ -835,7 +837,7 @@ export function EnginePage() {
           {pendingFiles.length ? (
             <div className="mx-auto mb-2 flex max-w-3xl gap-2 overflow-x-auto">
               {pendingFiles.map((file) => (
-                <span key={file.id} className="rounded-lg bg-baazex/8 px-2 py-1 text-[11px] text-ink/80">
+                <span key={file.id} className="rounded-lg bg-baazex/8 px-2 py-1 text-xs text-ink/80">
                   {file.name}
                 </span>
               ))}
@@ -848,7 +850,7 @@ export function EnginePage() {
               onSubmit={submit}
               onAttach={() => fileRef.current?.click()}
               onPasteFiles={(files) => void addFiles(files)}
-              onScreen={shareScreen}
+              onScreen={canShareScreen ? shareScreen : undefined}
               onVoice={listenVoice}
               onStop={stopGenerating}
               disabled={false}
@@ -856,7 +858,7 @@ export function EnginePage() {
               hasAttachments={pendingFiles.length > 0}
             />
           </div>
-          <p className="mx-auto mt-2 hidden max-w-3xl text-center text-[11px] text-muted sm:block">
+          <p className="mx-auto mt-2 hidden max-w-3xl text-center text-xs text-muted sm:block">
             Analysis only, not financial advice · {APP_NAME} · Learn · Understand · Practise
           </p>
         </div>
@@ -909,7 +911,7 @@ function LiveMarket({
   return (
     <div className="mx-auto mb-3 max-w-3xl">
       <div className="mb-2 flex items-center justify-between gap-3">
-        <p className="text-[11px] font-bold tracking-[0.16em] text-muted uppercase">Live from TradingView</p>
+        <p className="text-xs font-bold tracking-[0.16em] text-muted uppercase">Live from TradingView</p>
         {active ? (
           <p className="text-sm font-bold text-ink">
             {symbol} {formatLiveQuote(symbol, active.close)}
@@ -918,11 +920,11 @@ function LiveMarket({
               {active.change.toFixed(2)}%
             </span>
             {active.fetchedAt ? (
-              <span className="ml-2 text-[10px] font-medium text-muted">updated {formatQuoteTime(active.fetchedAt)}</span>
+              <span className="ml-2 text-xs font-medium text-muted">updated {formatQuoteTime(active.fetchedAt)}</span>
             ) : null}
           </p>
         ) : (
-          <p className="text-[11px] text-muted">Waiting for the live quote</p>
+          <p className="text-xs text-muted">Waiting for the live quote</p>
         )}
       </div>
       <div className="flex gap-1.5 overflow-x-auto pb-1">
@@ -937,7 +939,7 @@ function LiveMarket({
               onClick={() => onSelect(item.symbol)}
               className={`shrink-0 rounded-xl border px-2.5 py-1.5 text-left ${selected ? 'border-bright bg-bright/15' : 'border-line hover:border-bright/40'}`}
             >
-              <p className="text-[10px] font-bold text-muted">{item.symbol}</p>
+              <p className="text-xs font-bold text-muted">{item.symbol}</p>
               <p className="text-xs font-bold text-ink">{quote ? formatLiveQuote(item.symbol, quote.close) : '—'}</p>
             </button>
           )
@@ -951,20 +953,25 @@ function ActionCard({
   icon: Icon,
   title,
   text,
+  wide = false,
   onClick,
 }: {
   icon: typeof MonitorUp
   title: string
   text: string
+  /** Fills the row, for an odd number of cards. */
+  wide?: boolean
   onClick: () => void
 }) {
   return (
-    <button type="button" onClick={onClick} className="rounded-2xl border border-line bg-white p-3 text-left shadow-card transition hover:-translate-y-0.5 hover:border-baazex/40 sm:p-4">
-      <span className="grid h-8 w-8 place-items-center rounded-xl bg-bright/15 text-accent sm:h-10 sm:w-10">
+    <button type="button" onClick={onClick} className={`${wide ? 'col-span-2' : ''} rounded-2xl border border-line bg-white p-3 text-left sm:flex sm:items-start sm:gap-3 shadow-card transition hover:-translate-y-0.5 hover:border-baazex/40 sm:px-4`}>
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-bright/15 text-accent sm:h-10 sm:w-10">
         <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
       </span>
-      <p className="mt-2 text-sm font-bold sm:mt-3 sm:text-base">{title}</p>
-      <p className="mt-1 line-clamp-2 text-xs text-muted sm:text-sm">{text}</p>
+      <span className="block min-w-0">
+        <span className="mt-2 block text-sm font-bold sm:mt-0 sm:text-base">{title}</span>
+        <span className="mt-1 line-clamp-2 text-xs text-muted sm:mt-0.5 sm:text-sm">{text}</span>
+      </span>
     </button>
   )
 }

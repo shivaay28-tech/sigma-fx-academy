@@ -81,7 +81,7 @@ export function Sidebar({
             className="flex h-11 w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 text-sm font-semibold hover:bg-white/10"
           >
             {admin ? 'Manage catalogue' : 'Continue learning'}
-            <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] tracking-wide text-mist/50">⌘K</span>
+            <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-xs tracking-wide text-mist/50">⌘K</span>
           </button>
           <label className="mt-3 flex h-10 items-center gap-2 rounded-xl bg-white/70 px-3 text-ink/50">
             <Search className="h-4 w-4 shrink-0" />
@@ -116,7 +116,7 @@ export function Sidebar({
 
         {!admin && !collapsed ? (
           <>
-            <p className="mt-5 px-3 text-[10px] font-bold tracking-[0.18em] text-mist/40 uppercase">Recent</p>
+            <p className="mt-5 px-3 text-xs font-bold tracking-[0.18em] text-mist/40 uppercase">Recent</p>
             <div className="mt-2 space-y-1">
               {recent.length ? (
                 recent.map((course) => (
@@ -132,13 +132,13 @@ export function Sidebar({
                 <p className="px-3 text-xs text-mist/45">No enrolments yet.</p>
               )}
             </div>
-            <p className="mt-5 px-3 text-[10px] font-bold tracking-[0.18em] text-mist/40 uppercase">Categories</p>
+            <p className="mt-5 px-3 text-xs font-bold tracking-[0.18em] text-mist/40 uppercase">Categories</p>
             <div className="mt-2 flex flex-wrap gap-1.5 px-2">
               {categories.slice(0, 6).map((category) => (
                 <NavLink
                   key={category.id}
                   to={`/categories/${category.slug}`}
-                  className="rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-mist/75 hover:border-bright/40 hover:text-white"
+                  className="rounded-full border border-white/10 px-2.5 py-1 text-xs text-mist/75 hover:border-bright/40 hover:text-white"
                 >
                   {category.name.split(' ')[0]}
                 </NavLink>
@@ -156,7 +156,7 @@ export function Sidebar({
           {collapsed ? null : (
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{user?.fullName}</p>
-              <p className="truncate text-[11px] text-mist/50">{user?.email}</p>
+              <p className="truncate text-xs text-mist/50">{user?.email}</p>
             </div>
           )}
         </div>

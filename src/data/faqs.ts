@@ -1,5 +1,5 @@
 import type { FaqItem } from '@/types'
-import { APP_NAME, APP_SHORT_NAME, COMPANY_NAME } from '@/utils/constants'
+import { APP_NAME, APP_SHORT_NAME, LEGAL_ENTITY } from '@/utils/constants'
 
 export const faqs: FaqItem[] = [
   {
@@ -46,6 +46,6 @@ export const faqs: FaqItem[] = [
   {
     id: 'faq-8',
     question: 'Who provides the education?',
-    answer: `Content is published by ${APP_NAME}, a learning resource of ${COMPANY_NAME}. Lessons are reviewed for clarity and for a strictly educational tone.`,
+    answer: `Content is written and published by ${LEGAL_ENTITY || APP_NAME}. Lessons are reviewed for clarity and for a strictly educational tone.`,
   },
 ]

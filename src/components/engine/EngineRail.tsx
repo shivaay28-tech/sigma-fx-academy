@@ -1,4 +1,4 @@
-import { APP_SHORT_NAME, COMPANY_HOST, COMPANY_URL, DISCLAIMER, FREE_QUESTIONS, POINTS_PER_QUESTION } from '@/utils/constants'
+import { COMPANY_HOST, COMPANY_URL, DISCLAIMER, FREE_QUESTIONS, POINTS_PER_QUESTION } from '@/utils/constants'
 import { MonitorSmartphone, Shield } from 'lucide-react'
 import { useAcademy } from '@/context/AcademyContext'
 import { Link } from 'react-router-dom'
@@ -8,7 +8,7 @@ export function EngineRail() {
   const published = courses.filter((course) => course.status === 'published').length
   return (
     <aside className="hidden h-full w-[260px] shrink-0 flex-col overflow-y-auto border-l border-baazex/15 bg-white p-4 lg:flex">
-      <p className="text-[10px] font-bold tracking-[0.2em] text-muted uppercase">Academy</p>
+      <p className="text-xs font-bold tracking-[0.2em] text-muted uppercase">Academy</p>
       <div className="panel mt-3 rounded-2xl p-4">
         <p className="text-lg font-extrabold text-ink">
           Learn how a setup is built, using live TradingView prices.
@@ -17,20 +17,20 @@ export function EngineRail() {
           Ask about any market. The engine explains the trend, key levels and risk as a study example, not a trade instruction. Results are not guaranteed.
         </p>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          You start with {FREE_QUESTIONS * POINTS_PER_QUESTION} points ({FREE_QUESTIONS} free questions at {POINTS_PER_QUESTION} points each). A {APP_SHORT_NAME} deposit adds points worth 15% of the amount.
+          You start with {FREE_QUESTIONS * POINTS_PER_QUESTION} points ({FREE_QUESTIONS} free questions at {POINTS_PER_QUESTION} points each).
         </p>
         <div className="mt-4 grid grid-cols-3 gap-2 text-center">
           <div>
             <p className="text-sm font-bold text-accent">{published}</p>
-            <p className="text-[10px] text-muted">Courses</p>
+            <p className="text-xs text-muted">Courses</p>
           </div>
           <div>
             <p className="text-sm font-bold text-accent">70%</p>
-            <p className="text-[10px] text-muted">Pass mark</p>
+            <p className="text-xs text-muted">Pass mark</p>
           </div>
           <div>
             <p className="text-sm font-bold text-accent">MCX</p>
-            <p className="text-[10px] text-muted">Exchange</p>
+            <p className="text-xs text-muted">Exchange</p>
           </div>
         </div>
         <ul className="mt-4 space-y-2 text-sm text-ink">
@@ -40,10 +40,12 @@ export function EngineRail() {
         <Link to="/courses" className="mt-5 flex h-11 items-center justify-center rounded-xl bg-baazex text-sm font-bold text-on-button hover:bg-baazex-600">
           Open courses
         </Link>
-        <a href={COMPANY_URL} className="mt-2 flex h-10 items-center justify-center text-xs font-semibold text-muted hover:text-accent">
-          Visit {COMPANY_HOST}
-        </a>
-        <p className="mt-4 text-[11px] leading-relaxed text-muted">{DISCLAIMER}</p>
+        {COMPANY_URL ? (
+          <a href={COMPANY_URL} className="mt-2 flex h-10 items-center justify-center text-xs font-semibold text-muted hover:text-accent">
+            Visit {COMPANY_HOST}
+          </a>
+        ) : null}
+        <p className="mt-4 text-xs leading-relaxed text-muted">{DISCLAIMER}</p>
       </div>
     </aside>
   )

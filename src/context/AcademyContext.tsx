@@ -6,7 +6,14 @@ import { getCourseLessons, progressPercent } from '@/utils/course'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useAuth } from '@/context/AuthContext'
 
+/** 'loading' until the first catalogue answer arrives; 'error' only when there is nothing to show. */
+type CatalogStatus = 'loading' | 'ready' | 'error'
+
 interface AcademyContextValue {
+  status: CatalogStatus
+  /** True once the current user's enrolments and lessons are known. */
+  progressReady: boolean
+  retry: () => void
   courses: Course[]
   revision: number
   refresh: () => void
@@ -24,20 +31,42 @@ const AcademyContext = createContext<AcademyContextValue | null>(null)
 export function AcademyProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
   const [revision, setRevision] = useState(0)
+  const [status, setStatus] = useState<CatalogStatus>(() => (catalogService.listCourses().length ? 'ready' : 'loading'))
+  const [progressUser, setProgressUser] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const refresh = useCallback(() => setRevision((value) => value + 1), [])
+  const retry = useCallback(() => {
+    setStatus('loading')
+    setAttempt((value) => value + 1)
+  }, [])
 
   useEffect(() => {
     let cancelled = false
     void (async () => {
-      await catalogService.refresh()
-      await progressService.refresh(user?.id, user?.role === 'admin')
-      if (user?.role === 'admin') await authService.refreshUsers()
-      if (!cancelled) setRevision((value) => value + 1)
+      let failed = false
+      try {
+        await catalogService.refresh()
+      } catch (error) {
+        console.error('Catalogue could not be loaded', error)
+        failed = catalogService.listCourses().length === 0
+      }
+      try {
+        await progressService.refresh(user?.id, user?.role === 'admin')
+        if (user?.role === 'admin') await authService.refreshUsers()
+      } catch (error) {
+        console.error('Progress could not be loaded', error)
+      }
+      if (cancelled) return
+      setProgressUser(user?.id ?? null)
+      setStatus(failed ? 'error' : 'ready')
+      setRevision((value) => value + 1)
     })()
     return () => {
       cancelled = true
     }
-  }, [user?.id, user?.role])
+  }, [user?.id, user?.role, attempt])
+
+  const progressReady = progressUser === (user?.id ?? null)
 
   const courses = useMemo(() => catalogService.listCourses(), [revision])
 
@@ -100,6 +129,9 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({
+      status,
+      progressReady,
+      retry,
       courses,
       revision,
       refresh,
@@ -111,7 +143,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       isEnrolled,
       isSaved,
     }),
-    [courses, revision, refresh, enroll, enrollMany, toggleSaved, completeLesson, courseProgress, isEnrolled, isSaved],
+    [status, progressReady, retry, courses, revision, refresh, enroll, enrollMany, toggleSaved, completeLesson, courseProgress, isEnrolled, isSaved],
   )
 
   return <AcademyContext.Provider value={value}>{children}</AcademyContext.Provider>

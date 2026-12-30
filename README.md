@@ -25,7 +25,7 @@ npm run dev
 
 Open [http://localhost:5173](http://localhost:5173). Leave the Supabase keys empty to use demo accounts in this browser. Fill them to talk to a real project.
 
-Live site: [https://www.sigmafxacademy.com](https://www.sigmafxacademy.com)
+Live site: [https://sigma-fx-academy.vercel.app](https://sigma-fx-academy.vercel.app)
 
 ## Scripts
 
@@ -65,6 +65,15 @@ Progress, notes, enrolments, quiz attempts, certificates, and Engine plan/credit
 4. Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` on that Vercel project and redeploy.
 
 Full steps, redirect URLs, and the academy table: [docs/supabase.md](docs/supabase.md).
+
+## Adding a course
+
+A course added in the admin area works straight away. Two extra steps finish it:
+
+1. Add its slug to the `/courses/(...)` rewrite in `vercel.json`. Addresses not listed there return a 404 status, so search engines will not index them.
+2. Draw its picture: add it to `scripts/course-covers.py`, run the script, and list the slug in `src/data/media.ts`. Until then it uses its category's photo.
+
+Company name, contact details and the SEBI status line live in `server/brand.ts`. Empty fields stay hidden.
 
 ## Design
 

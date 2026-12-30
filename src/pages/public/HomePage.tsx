@@ -1,16 +1,17 @@
 import { CourseCard } from '@/components/course/CourseCard'
 import { Seo } from '@/components/Seo'
 import { Button } from '@/components/ui/Button'
+import { CourseGridSkeleton } from '@/components/ui/LoadingSkeleton'
 import { Disclaimer } from '@/components/ui/Disclaimer'
 import { ProgressBar } from '@/components/ui/ProgressBar'
 import { Reveal } from '@/components/ui/Reveal'
 import { useAcademy } from '@/context/AcademyContext'
 import { useAuth } from '@/context/AuthContext'
 import { faqs } from '@/data/faqs'
+import { sortForLearners } from '@/data/learningPath'
 import { APP_NAME, APP_SHORT_NAME, DISCLAIMER, FREE_QUESTIONS, PASSING_SCORE, POINTS_PER_QUESTION } from '@/utils/constants'
 import type { Course } from '@/types'
 import {
-  ArrowRight,
   Award,
   BookOpen,
   CheckCircle2,
@@ -89,11 +90,9 @@ const features = [
 ]
 
 function pickShowcase(courses: Course[]) {
-  // Up to three published courses from different categories, so each tile has its own image.
-  const published = courses.filter((course) => course.status === 'published')
-  const ordered = [...published.filter((course) => course.popular), ...published.filter((course) => !course.popular)]
+  // The first three published courses in learning order, one per category. Introduction to MCX comes first.
   const picked: Course[] = []
-  for (const course of ordered) {
+  for (const course of sortForLearners(courses.filter((item) => item.status === 'published'))) {
     if (picked.length === 3) break
     if (!picked.some((item) => item.categoryId === course.categoryId)) picked.push(course)
   }
@@ -101,7 +100,7 @@ function pickShowcase(courses: Course[]) {
 }
 
 export function HomePage() {
-  const { courses } = useAcademy()
+  const { courses, status } = useAcademy()
   const { user } = useAuth()
   const showcase = pickShowcase(courses)
   const navigate = useNavigate()
@@ -111,23 +110,22 @@ export function HomePage() {
   return (
     <>
       <Seo
-        title="Learn to Trade Commodities with Expert Guidance"
+        title="Learn How Commodity Markets Work"
         description={`${APP_NAME}: structured courses on gold, silver, crude oil and more, with quizzes, certificates and an AI study assistant. Educational content only.`}
       />
 
       {/* 1 · Hero */}
-      <section className="relative isolate overflow-hidden">
-        <img src="/images/hero-person.jpg" alt="" className="absolute inset-0 h-full w-full object-cover object-[72%_center]" />
-        <div className="absolute inset-0 bg-linear-to-b from-navy/90 via-navy/70 to-navy/50 lg:hidden" />
+      <section className="gradient-hero relative isolate overflow-hidden">
+        <img src="/images/hero-person.jpg" alt="" className="absolute inset-0 hidden h-full w-full object-cover object-[72%_0%] lg:block" />
         <div className="absolute inset-0 hidden bg-linear-to-r from-navy from-[20%] via-navy/45 via-[45%] to-transparent lg:block" />
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-navy to-transparent" />
-        <div className="relative mx-auto flex min-h-[34rem] max-w-7xl items-center px-4 py-16 sm:min-h-[40rem] sm:px-6 sm:py-24 lg:min-h-[44rem]">
+        <div className="absolute inset-x-0 bottom-0 hidden h-28 lg:block bg-linear-to-t from-navy to-transparent" />
+        <div className="relative mx-auto flex max-w-7xl items-center px-4 py-16 sm:min-h-[40rem] sm:px-6 sm:py-24 lg:min-h-[44rem]">
           <div className="min-w-0 max-w-xl lg:max-w-2xl">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-bright" /> Free courses · Certificates · AI study assistant
             </p>
             <h1 className="display mt-5 text-[2rem] leading-[1.1] font-semibold text-white sm:text-5xl sm:leading-tight lg:text-[64px] lg:leading-[1.02]">
-              Learn to Trade Commodities <span className="text-gradient">with Expert Guidance</span>
+              Learn How Commodity Markets Work, <span className="text-gradient">Step by Step</span>
             </h1>
             <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-white/90 sm:text-lg">
               Join structured courses on gold, silver, crude oil and more, with an AI study assistant to practise what you learn. Create your free account and start today.
@@ -140,7 +138,7 @@ export function HomePage() {
                 Explore Courses
               </Button>
             </div>
-            <Link to="/engine" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:underline">
+            <Link to="/engine" className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-white hover:underline">
               <Sparkles className="h-4 w-4 text-bright" /> Or try the AI Engine
             </Link>
             <p className="mt-6 max-w-xl text-xs leading-relaxed text-white/80">{DISCLAIMER}</p>
@@ -155,12 +153,12 @@ export function HomePage() {
             <p className="text-xs font-bold tracking-[0.18em] text-bright uppercase">AI Engine</p>
             <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-4xl">An AI study assistant for live markets</h2>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-mist/90">
-              Ask about gold, crude oil, Nifty, Bank Nifty and more. The engine reads live TradingView prices and explains the trend, key levels and risk in plain language, so you learn how a setup is built before you place a trade.
+              Ask about gold, crude oil, Nifty, Bank Nifty and more. The engine reads live TradingView prices and explains the trend, key levels and risk in plain language, so you can see how a chart is read.
             </p>
             <div className="mt-5 max-w-xl rounded-2xl border border-white/15 bg-white/5 p-4 text-sm leading-relaxed text-mist/90">
-              <p className="font-semibold text-white">How credits work</p>
+              <p className="font-semibold text-white">Free to try</p>
               <p className="mt-1">
-                Your account starts with {freePoints} points: {FREE_QUESTIONS} free questions, at {POINTS_PER_QUESTION} points each. A {APP_SHORT_NAME} deposit adds points worth 15% of the amount. For example, ₹1,000 adds 150 points, enough for 15 more questions.
+                {freePoints} free points, {FREE_QUESTIONS} questions.
               </p>
             </div>
             <Button className="mt-6" size="lg" onClick={() => navigate('/engine')} icon={<Sparkles className="h-4 w-4" />}>
@@ -173,11 +171,11 @@ export function HomePage() {
               <div className="mt-3 max-w-[92%] rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-sm leading-relaxed text-ink">
                 <p className="font-semibold">GOLD — MCX Gold</p>
                 <p className="mt-1 text-muted">The engine shows the last TradingView price, today's change and range, then walks through the trend, the level that would prove the idea wrong, and the risk to size for.</p>
-                <p className="mt-2 text-[11px] font-semibold text-accent">Study example · not a trade instruction</p>
+                <p className="mt-2 text-xs font-semibold text-accent">Study example · not a trade instruction</p>
               </div>
               <div className="mt-4 grid grid-cols-2 gap-2 text-xs sm:text-sm">
                 {['Ask about any market', 'Upload a chart', 'Share your screen', "Today's brief"].map((item) => (
-                  <p key={item} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-mist">
+                  <p key={item} className={`${item === 'Share your screen' ? 'hidden sm:block' : ''} rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-mist`}>
                     {item}
                   </p>
                 ))}
@@ -191,6 +189,7 @@ export function HomePage() {
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <SectionHeading kicker="Courses" title="Start with a clear foundation" text="Free, self-paced courses on MCX commodities, charts, risk and trading psychology." />
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {status === 'loading' ? <CourseGridSkeleton count={3} /> : null}
           {showcase.map((course, index) => (
             <Reveal key={course.id} delay={index * 80}>
               <CourseCard course={course} />
@@ -201,11 +200,6 @@ export function HomePage() {
           <Button size="lg" className="w-full sm:w-auto" onClick={() => navigate('/courses')} icon={<BookOpen className="h-4 w-4" />}>
             Explore All Courses
           </Button>
-          {user ? null : (
-            <Button size="lg" variant="secondary" className="w-full sm:w-auto" onClick={() => navigate('/register')}>
-              Create an Account to Enrol
-            </Button>
-          )}
         </div>
       </section>
 
@@ -239,7 +233,6 @@ export function HomePage() {
               </Reveal>
             ))}
           </div>
-          <AccountCta signedIn={Boolean(user)} />
         </div>
       </section>
 
@@ -273,7 +266,6 @@ export function HomePage() {
             </Reveal>
           ))}
         </div>
-        <AccountCta signedIn={Boolean(user)} />
       </section>
 
       {/* 6 · How it works */}
@@ -296,7 +288,6 @@ export function HomePage() {
               </li>
             ))}
           </ol>
-          <AccountCta signedIn={Boolean(user)} light />
         </div>
       </section>
 
@@ -317,7 +308,6 @@ export function HomePage() {
                 </li>
               ))}
             </ul>
-            <AccountCta signedIn={Boolean(user)} />
           </Reveal>
           <Reveal delay={120}>
             <div className="rounded-3xl border border-line bg-white p-6 shadow-float sm:p-8">
@@ -331,7 +321,7 @@ export function HomePage() {
                 <ProgressBar value={40} label="MCX Gold, Silver, Crude, and Copper" />
                 <ProgressBar value={18} label="NSC and MCX" />
               </div>
-              <p className="mt-4 text-[11px] text-muted">Example progress for illustration.</p>
+              <p className="mt-4 text-xs text-muted">Example progress for illustration.</p>
             </div>
           </Reveal>
         </div>
@@ -360,7 +350,7 @@ export function HomePage() {
           })}
         </div>
         <div className="mt-4 text-center">
-          <Link to="/faq" className="text-sm font-semibold text-accent">
+          <Link to="/faq" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent">
             View all questions
           </Link>
         </div>
@@ -385,23 +375,6 @@ export function HomePage() {
         </div>
       </section>
     </>
-  )
-}
-
-function AccountCta({ signedIn, light = false }: { signedIn: boolean; light?: boolean }) {
-  return (
-    <div className="mt-8">
-      <Link
-        to={signedIn ? '/courses' : '/register'}
-        className={
-          light
-            ? 'inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-navy hover:bg-mist'
-            : 'inline-flex h-11 items-center gap-2 rounded-xl bg-baazex px-5 text-sm font-semibold text-on-button shadow-float hover:bg-baazex-600'
-        }
-      >
-        {signedIn ? 'View Courses' : 'Create Free Account'} <ArrowRight className="h-4 w-4" />
-      </Link>
-    </div>
   )
 }
 

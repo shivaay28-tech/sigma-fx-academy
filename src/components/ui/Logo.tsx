@@ -74,7 +74,7 @@ function TextLogo({
           </span>
           <span
             className={cn(
-              'block text-[11px] font-semibold tracking-[0.18em] uppercase',
+              'block text-xs font-semibold tracking-[0.18em] uppercase',
               light ? 'text-white/80' : 'text-accent',
             )}
           >

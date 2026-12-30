@@ -4,13 +4,21 @@ export const BRAND = {
   shortName: 'Sigma FX',
   engineName: 'Sigma FX Engine',
   company: 'Sigma FX Academy',
-  url: 'https://www.sigmafxacademy.com',
-  host: 'sigmafxacademy.com',
+  /**
+   * Public website shown in the footer, on About and in the AI Engine. Empty hides every link to it.
+   * www.sigmafxacademy.com had no DNS record on 30 Dec 2026: fill both fields in once the domain is live.
+   */
+  url: '' as string,
+  host: '' as string,
+  /** Registered company behind the Academy, as it should appear in legal text. Empty leaves it unnamed. */
+  legalEntity: '' as string,
+  /** One line on SEBI registration status for the About page. Compliance must approve it. Empty hides it. */
+  regulatoryNote: '' as string,
   storagePrefix: 'sigmafx.academy',
   demoStudentEmail: 'student@sigmafxacademy.com',
   demoAdminEmail: 'admin@sigmafxacademy.com',
   /**
-   * Public contact details shown in the footer. Leave a field empty to hide it.
+   * Public contact details. The email also appears on FAQ, Terms and Privacy. Leave a field empty to hide it.
    * Fill these with the real Sigma FX Academy details before launch.
    */
   contact: {
@@ -28,8 +36,6 @@ export const BRAND = {
     x: '' as string,
     linkedin: '' as string,
   },
-  /** Link to the live Sigma FX trading platform (Learning Path final stage). Empty hides the button. */
-  platformUrl: '' as string,
   /** Theme taken from the logo: deep navy field, cyan Σ and candles, sky-blue "FX", cream lettering. */
   colors: {
     navy: '#04122b',

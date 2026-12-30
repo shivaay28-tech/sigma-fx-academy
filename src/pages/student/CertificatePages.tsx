@@ -74,16 +74,16 @@ export function CertificatePage() {
           <p className="mt-2 text-xl font-bold text-ink">{record.courseName}</p>
           <div className="mx-auto mt-10 grid max-w-lg gap-6 text-left sm:grid-cols-2">
             <div>
-              <p className="text-[11px] tracking-[0.16em] text-muted uppercase">Completion date</p>
+              <p className="text-xs tracking-[0.16em] text-muted uppercase">Completion date</p>
               <p className="mt-1 font-semibold text-ink">{formatDateLong(record.completedAt)}</p>
             </div>
             <div>
-              <p className="text-[11px] tracking-[0.16em] text-muted uppercase">Certificate ID</p>
+              <p className="text-xs tracking-[0.16em] text-muted uppercase">Certificate ID</p>
               <p className="mt-1 font-semibold text-ink">{record.id}</p>
             </div>
           </div>
-          <p className="mx-auto mt-10 max-w-xl text-[11px] leading-relaxed text-muted">{DISCLAIMER}</p>
-          <p className="mt-4 text-[11px] text-muted">This certificate records educational completion only. It is not a professional licence or trading qualification.</p>
+          <p className="mx-auto mt-10 max-w-xl text-xs leading-relaxed text-muted">{DISCLAIMER}</p>
+          <p className="mt-4 text-xs text-muted">This certificate records educational completion only. It is not a professional licence or trading qualification.</p>
         </div>
       </article>
     </div>

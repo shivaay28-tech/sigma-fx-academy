@@ -81,7 +81,7 @@ export function DashboardPage() {
                   to={next ? `/learn/${course.slug}/${next.slug}` : `/courses/${course.slug}`}
                   className="panel flex gap-3 overflow-hidden rounded-2xl p-3 hover:shadow-float"
                 >
-                  <img src={courseCover(course.categoryId)} alt="" className="h-16 w-20 shrink-0 rounded-xl object-cover" />
+                  <img src={courseCover(course)} alt="" className="h-16 w-20 shrink-0 rounded-xl object-cover" />
                   <div className="min-w-0 flex-1">
                   <p className="font-bold text-ink">{course.title}</p>
                   <p className="mt-1 text-sm text-muted">{next?.title ?? 'Open the course'}</p>
@@ -99,7 +99,7 @@ export function DashboardPage() {
       <div className="mt-8 grid gap-5 lg:grid-cols-3">
         <article className="relative overflow-hidden rounded-3xl lg:col-span-2">
           <img
-            src={continueCourse ? courseCover(continueCourse.categoryId) : media.hero}
+            src={continueCourse ? courseCover(continueCourse) : media.hero}
             alt=""
             className="absolute inset-0 h-full w-full object-cover"
           />
@@ -167,7 +167,7 @@ export function DashboardPage() {
                     <p className="text-sm font-semibold text-ink">{item.label}</p>
                     <p className="text-xs text-muted">{item.detail}</p>
                   </div>
-                  <span className="text-[11px] text-muted">{formatDate(item.at)}</span>
+                  <span className="text-xs text-muted">{formatDate(item.at)}</span>
                 </li>
               ))
             ) : (

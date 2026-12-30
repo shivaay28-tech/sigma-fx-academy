@@ -224,3 +224,9 @@ export interface Instrument {
 }
 
 
+
+/** Router state for /login and /register: where to return to, and why the visitor was sent there. */
+export interface LoginState {
+  from?: string
+  message?: string
+}

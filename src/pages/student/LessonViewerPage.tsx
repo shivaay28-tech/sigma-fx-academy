@@ -1,6 +1,7 @@
 import { CourseCurriculumSidebar } from '@/components/course/LessonList'
 import { Seo } from '@/components/Seo'
 import { Button } from '@/components/ui/Button'
+import { LoadFailed, PageLoading } from '@/components/ui/LoadingSkeleton'
 import { Disclaimer } from '@/components/ui/Disclaimer'
 import { useAcademy } from '@/context/AcademyContext'
 import { useAuth } from '@/context/AuthContext'
@@ -19,7 +20,7 @@ export function LessonViewerPage() {
   const { courseSlug, lessonSlug } = useParams()
   const course = catalogService.getCourse(courseSlug ?? '')
   const { user } = useAuth()
-  const { completeLesson, enroll, isEnrolled, refresh } = useAcademy()
+  const { completeLesson, enroll, isEnrolled, refresh, status, progressReady, retry } = useAcademy()
   const { push } = useToast()
   const navigate = useNavigate()
   const [sidebar, setSidebar] = useState(true)
@@ -39,11 +40,13 @@ export function LessonViewerPage() {
   }, [user, lesson])
 
   useEffect(() => {
-    if (user && course && !isEnrolled(course.id)) {
+    if (progressReady && user && course && !isEnrolled(course.id)) {
       void enroll(course.id)
     }
-  }, [user, course, enroll, isEnrolled])
+  }, [progressReady, user, course, enroll, isEnrolled])
 
+  if (status === 'loading' || !progressReady) return <PageLoading />
+  if (status === 'error') return <LoadFailed onRetry={retry} />
   if (!course || !lesson) {
     return <Navigate to="/404" replace />
   }
@@ -134,7 +137,7 @@ export function LessonViewerPage() {
 
         <div className="mx-auto max-w-3xl px-4 py-8">
           <div className="relative aspect-video overflow-hidden rounded-3xl bg-navy">
-            <img src={courseCover(course.categoryId)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={courseCover(course)} alt="" className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute inset-0 bg-navy/55" />
             <div className="relative flex h-full flex-col items-center justify-center px-6 text-center text-white">
               <p className="text-xs tracking-[0.18em] text-bright uppercase">Lesson</p>

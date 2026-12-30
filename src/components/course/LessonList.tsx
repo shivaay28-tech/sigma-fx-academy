@@ -69,7 +69,7 @@ function LessonRow({
     <span className="flex items-center gap-3 px-4 py-3">
       <span
         className={cn(
-          'grid h-7 w-7 place-items-center rounded-full text-[11px]',
+          'grid h-7 w-7 place-items-center rounded-full text-xs',
           completed ? 'bg-success/10 text-success' : current ? 'bg-baazex text-on-button' : 'border border-white/10 bg-white/5 text-muted',
         )}
       >

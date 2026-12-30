@@ -4,6 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 interface AuthContextValue {
   user: SessionUser | null
+  /** False until a saved session has been checked, so a refresh does not look like being logged out. */
+  ready: boolean
   login: (email: string, password: string) => Promise<AuthResult>
   register: (payload: RegisterPayload) => Promise<AuthResult>
   logout: () => Promise<void>
@@ -15,11 +17,19 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(() => authService.current())
 
+  const [ready, setReady] = useState(() => authService.current() !== null)
+
   useEffect(() => {
     let active = true
-    void authService.hydrate().then((next) => {
-      if (active) setUser(next)
-    })
+    void authService
+      .hydrate()
+      .then((next) => {
+        if (active) setUser(next)
+      })
+      .catch((error: unknown) => console.error('Session could not be checked', error))
+      .finally(() => {
+        if (active) setReady(true)
+      })
     const unsubscribe = authService.onAuthChange((next) => {
       if (active) setUser(next)
     })
@@ -52,8 +62,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, login, register, logout, refresh }),
-    [user, login, register, logout, refresh],
+    () => ({ user, ready, login, register, logout, refresh }),
+    [user, ready, login, register, logout, refresh],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

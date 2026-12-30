@@ -25,7 +25,7 @@ export function AuthLayout() {
         </div>
         <div className="flex flex-col px-4 py-8 sm:px-8">
           <div className="mb-8 flex items-center justify-between lg:hidden">
-            <Link to="/">
+            <Link to="/" className="inline-flex min-h-11 items-center">
               <Logo />
             </Link>
           </div>

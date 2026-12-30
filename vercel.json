@@ -1,7 +1,25 @@
 {
   "rewrites": [
-    { "source": "/api/data/:path*", "destination": "/api/data?path=:path*" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    {
+      "source": "/api/data/:path*",
+      "destination": "/api/data?path=:path*"
+    },
+    {
+      "source": "/(courses|categories|learning-path|about|faq|terms|privacy|login|register|forgot-password|reset-password|dashboard|my-courses|certificates|profile|engine|admin)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/(certificates|quiz|learn|admin)/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/categories/(mcx-basics|nsc-and-mcx|technical-analysis|fundamental-analysis|risk-management|trading-psychology|mcx-trading-screen|commodity-participants)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/courses/(introduction-to-mcx|mcx-gold-silver-crude-and-copper|mcx-mini-and-micro-contracts|mcx-orders-and-expiry|options-on-mcx-futures|nsc-and-mcx|indian-markets-nse-cash-and-indices|bullion-prices-in-india|candlestick-patterns-for-commodities|charts-for-mcx-commodities|support-resistance-and-trend|indicators-in-context|what-moves-mcx-prices|crude-oil-drivers|gold-and-silver-drivers|mcx-lots-margin-and-mark-to-market|risk-management-fundamentals|position-sizing|gaps-price-limits-and-event-risk|trading-psychology|trading-journal-and-routine|introduction-to-metatrader-5|the-mcx-trading-screen|order-types-and-validity|commodity-participants|hedging-basics-for-businesses)",
+      "destination": "/index.html"
+    }
   ],
   "functions": {
     "api/engine/chat.ts": {
@@ -11,5 +29,6 @@
       "maxDuration": 60,
       "includeFiles": "{node_modules/tesseract.js/**,node_modules/tesseract.js-core/**}"
     }
-  }
+  },
+  "trailingSlash": false
 }

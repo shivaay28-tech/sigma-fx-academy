@@ -21,7 +21,7 @@ export function RegisterPage() {
   const from = (location.state as { from?: string } | null)?.from
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
-  const [countryCode, setCountryCode] = useState('AE')
+  const [countryCode, setCountryCode] = useState('IN')
   const [mobile, setMobile] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -106,8 +106,8 @@ export function RegisterPage() {
         />
         <Input label="Password" name="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} error={errors.password} autoComplete="new-password" />
         <Input label="Confirm password" name="confirm" type="password" value={confirm} onChange={(event) => setConfirm(event.target.value)} error={errors.confirm} autoComplete="new-password" />
-        <label className="flex items-start gap-3 text-sm text-muted">
-          <input type="checkbox" className="mt-1" checked={terms} onChange={(event) => setTerms(event.target.checked)} />
+        <label className="flex min-h-11 items-start gap-3 py-2 text-sm text-muted">
+          <input type="checkbox" className="h-6 w-6 shrink-0" checked={terms} onChange={(event) => setTerms(event.target.checked)} />
           <span>
             I accept the{' '}
             <Link to="/terms" className="font-semibold text-accent">
@@ -128,7 +128,7 @@ export function RegisterPage() {
       </form>
       <p className="mt-4 text-sm text-muted">
         Already registered?{' '}
-        <Link to="/login" state={from ? { from } : undefined} className="font-semibold text-accent">
+        <Link to="/login" state={from ? { from } : undefined} className="inline-flex min-h-11 items-center font-semibold text-accent">
           Log in
         </Link>
       </p>

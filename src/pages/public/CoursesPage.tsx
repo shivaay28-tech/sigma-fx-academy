@@ -2,8 +2,10 @@ import { CourseCard } from '@/components/course/CourseCard'
 import { SearchAndFilters } from '@/components/course/SearchAndFilters'
 import { Seo } from '@/components/Seo'
 import { PhotoBanner } from '@/components/ui/PhotoBanner'
+import { sortForLearners } from '@/data/learningPath'
 import { media } from '@/data/media'
 import { Button } from '@/components/ui/Button'
+import { CourseGridSkeleton, LoadFailed } from '@/components/ui/LoadingSkeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { useAcademy } from '@/context/AcademyContext'
 import { useAuth } from '@/context/AuthContext'
@@ -15,7 +17,7 @@ import { useNavigate } from 'react-router-dom'
 import { APP_NAME } from '@/utils/constants'
 
 export function CoursesPage() {
-  const { courses, enrollMany, isEnrolled } = useAcademy()
+  const { courses, status, retry, enrollMany, isEnrolled } = useAcademy()
   const { user } = useAuth()
   const { push } = useToast()
   const navigate = useNavigate()
@@ -27,7 +29,7 @@ export function CoursesPage() {
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    return courses.filter((course) => {
+    return sortForLearners(courses).filter((course) => {
       const matchesQuery =
         !needle ||
         course.title.toLowerCase().includes(needle) ||
@@ -38,6 +40,26 @@ export function CoursesPage() {
       return matchesQuery && matchesCategory && matchesDifficulty && course.status === 'published'
     })
   }, [courses, query, categoryId, difficulty])
+
+  async function enrolSelected() {
+    if (!user) {
+      navigate('/register', { state: { from: '/courses' } })
+      return
+    }
+    const ids = selected.filter((id) => !isEnrolled(id))
+    if (!ids.length) {
+      push('info', 'Those courses are already on your list')
+      return
+    }
+    setEnrolling(true)
+    try {
+      const added = await enrollMany(ids)
+      push('success', added === 1 ? '1 course added' : `${added} courses added`, 'Open any of them from your dashboard or My courses.')
+      setSelected([])
+    } finally {
+      setEnrolling(false)
+    }
+  }
 
   return (
     <div>
@@ -50,34 +72,7 @@ export function CoursesPage() {
         text="Select more than one course and enrol together. After that, continue any of them from this catalogue, your dashboard, or a lesson link."
       />
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
-      {selected.length ? (
-        <div className="mt-5">
-          <Button
-            loading={enrolling}
-            onClick={() => {
-              if (!user) {
-                navigate('/register', { state: { from: '/courses' } })
-                return
-              }
-              const ids = selected.filter((id) => !isEnrolled(id))
-              if (!ids.length) {
-                push('info', 'Those courses are already on your list')
-                return
-              }
-              setEnrolling(true)
-              void enrollMany(ids)
-                .then((added) => {
-                  push('success', added === 1 ? '1 course added' : `${added} courses added`, 'Open any of them from your dashboard or My courses.')
-                  setSelected([])
-                })
-                .finally(() => setEnrolling(false))
-            }}
-          >
-            Enrol in {selected.length} {selected.length === 1 ? 'course' : 'courses'}
-          </Button>
-        </div>
-      ) : null}
-      <div className="mt-8">
+      <div>
         <SearchAndFilters
           query={query}
           onQuery={setQuery}
@@ -88,8 +83,16 @@ export function CoursesPage() {
           courses={courses}
         />
       </div>
-      {filtered.length ? (
+      {status === 'error' ? (
+        <div className="mt-8">
+          <LoadFailed onRetry={retry} />
+        </div>
+      ) : status === 'loading' ? (
         <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <CourseGridSkeleton />
+        </div>
+      ) : filtered.length ? (
+        <div className="mt-6 grid gap-3 sm:mt-8 sm:gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((course) => (
             <CourseCard
               key={course.id}
@@ -110,11 +113,11 @@ export function CoursesPage() {
         <div className="mt-8">
           <EmptyState
             icon={Search}
-            title={query.trim() ? `Nothing found for “${query.trim()}”` : 'More courses coming soon'}
+            title={query.trim() ? `Nothing found for “${query.trim()}”` : 'No courses match these filters'}
             description={
               query.trim()
                 ? 'Try another word, or browse the full catalogue.'
-                : 'New lessons for this combination are being prepared. Explore the courses that are ready now.'
+                : 'Try another category or level, or browse the full catalogue.'
             }
             action={
               <Button
@@ -132,6 +135,19 @@ export function CoursesPage() {
         </div>
       )}
       </div>
+      {selected.length ? (
+        // Sticky rather than fixed: it follows the list, then rests above the footer instead of covering it.
+        <div className="sticky bottom-0 z-30 border-t border-white/10 bg-navy pb-[env(safe-area-inset-bottom)] text-white shadow-float">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+            <button type="button" className="h-11 px-2 text-sm font-semibold text-mist hover:text-white" onClick={() => setSelected([])}>
+              Clear
+            </button>
+            <Button loading={enrolling} onClick={() => void enrolSelected()}>
+              Enrol in {selected.length} {selected.length === 1 ? 'course' : 'courses'}
+            </Button>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

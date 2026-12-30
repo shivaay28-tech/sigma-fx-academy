@@ -92,9 +92,9 @@ export function EngineSidebar({
               <Plus className="h-4 w-4 text-white" />
               New analysis
             </span>
-            <kbd className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] tracking-wide text-mist/50">⌘K</kbd>
+            <kbd className="rounded-md bg-white/10 px-1.5 py-0.5 text-xs tracking-wide text-mist/50">⌘K</kbd>
           </button>
-          <p className="mt-4 px-1 text-[10px] font-bold tracking-[0.18em] text-mist/40 uppercase">Recent</p>
+          <p className="mt-4 px-1 text-xs font-bold tracking-[0.18em] text-mist/40 uppercase">Recent</p>
           <label className="mt-2 flex h-10 items-center gap-2 rounded-xl bg-white/70 px-3 text-ink/40">
             <Search className="h-4 w-4 shrink-0" />
             <input
@@ -122,7 +122,7 @@ export function EngineSidebar({
               {collapsed ? <MoreHorizontal className="mx-auto h-4 w-4" /> : (
                 <>
                   <span className="block truncate font-medium text-mist">{item.title}</span>
-                  <span className="block text-[11px] text-mist/45">{formatDate(item.updatedAt)}</span>
+                  <span className="block text-xs text-mist/45">{formatDate(item.updatedAt)}</span>
                 </>
               )}
             </button>
@@ -142,7 +142,7 @@ export function EngineSidebar({
             {collapsed ? null : (
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold">{user.fullName}</span>
-                <span className="block text-[11px] text-mist/50">
+                <span className="block text-xs text-mist/50">
                   {remaining} of {limit} points
                 </span>
               </span>
@@ -154,7 +154,7 @@ export function EngineSidebar({
             {collapsed ? null : (
               <span>
                 <span className="block text-sm font-semibold">Sign in</span>
-                <span className="block text-[11px] text-mist/50">{remaining} of {limit} points</span>
+                <span className="block text-xs text-mist/50">{remaining} of {limit} points</span>
               </span>
             )}
           </Link>

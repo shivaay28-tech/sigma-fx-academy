@@ -1,5 +1,5 @@
 import { Seo } from '@/components/Seo'
-import { APP_NAME } from '@/utils/constants'
+import { APP_NAME, SUPPORT_EMAIL } from '@/utils/constants'
 import { faqs } from '@/data/faqs'
 import { useState } from 'react'
 
@@ -26,6 +26,17 @@ export function FaqPage() {
           </article>
         ))}
       </div>
+      {SUPPORT_EMAIL ? (
+        <div className="panel mt-8 rounded-2xl p-5">
+          <h2 className="text-lg font-bold text-ink">Still have a question?</h2>
+          <p className="mt-1 text-sm text-muted">
+            Email us at{' '}
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="inline-flex min-h-11 items-center font-semibold text-accent">
+              {SUPPORT_EMAIL}
+            </a>
+          </p>
+        </div>
+      ) : null}
     </div>
   )
 }

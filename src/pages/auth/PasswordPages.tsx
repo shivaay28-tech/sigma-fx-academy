@@ -49,7 +49,7 @@ export function ForgotPasswordPage() {
         </Button>
       </form>
       {message ? <p className="mt-4 text-sm text-muted">{message}</p> : null}
-      <Link to="/login" className="mt-6 inline-block text-sm font-semibold text-accent">
+      <Link to="/login" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-accent">
         Back to sign in
       </Link>
     </div>

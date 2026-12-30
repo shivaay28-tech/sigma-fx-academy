@@ -1,6 +1,7 @@
 import { QuizQuestion } from '@/components/quiz/QuizQuestion'
 import { Seo } from '@/components/Seo'
 import { Button } from '@/components/ui/Button'
+import { LoadFailed, PageLoading } from '@/components/ui/LoadingSkeleton'
 import { ProgressBar } from '@/components/ui/ProgressBar'
 import { useAcademy } from '@/context/AcademyContext'
 import { useAuth } from '@/context/AuthContext'
@@ -17,7 +18,7 @@ export function QuizPage() {
   const course = catalogService.getCourse(courseSlug ?? '')
   const quiz = catalogService.getQuiz(quizId ?? '')
   const { user } = useAuth()
-  const { isEnrolled, refresh } = useAcademy()
+  const { isEnrolled, refresh, status, progressReady, retry } = useAcademy()
   const { push } = useToast()
   const navigate = useNavigate()
   const [index, setIndex] = useState(0)
@@ -28,6 +29,8 @@ export function QuizPage() {
   const [review, setReview] = useState<Record<string, QuizReviewItem>>({})
   const [loading, setLoading] = useState(false)
 
+  if (status === 'loading' || !progressReady) return <PageLoading />
+  if (status === 'error') return <LoadFailed onRetry={retry} />
   if (!course || !quiz || quiz.courseId !== course.id) return <Navigate to="/courses" replace />
   if (user && !isEnrolled(course.id)) return <Navigate to={`/courses/${course.slug}`} replace />
 

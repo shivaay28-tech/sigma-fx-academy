@@ -41,3 +41,10 @@ export function categoryLessonCount(courses: Course[], categoryId: string) {
     .filter((course) => course.categoryId === categoryId && course.status === 'published')
     .reduce((sum, course) => sum + getLessonCount(course), 0)
 }
+
+/** Total lesson minutes across the published courses of one category. */
+export function categoryMinutes(courses: Course[], categoryId: string) {
+  return courses
+    .filter((course) => course.categoryId === categoryId && course.status === 'published')
+    .reduce((sum, course) => sum + getCourseDuration(course), 0)
+}

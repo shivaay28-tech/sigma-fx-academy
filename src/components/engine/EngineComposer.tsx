@@ -20,7 +20,8 @@ export function EngineComposer({
   onSubmit: (event?: FormEvent, value?: string) => void
   onAttach: () => void
   onPasteFiles: (files: File[]) => void
-  onScreen: () => void
+  /** Left out where the device cannot share its screen. */
+  onScreen?: () => void
   onVoice: () => void
   onStop?: () => void
   disabled?: boolean
@@ -92,9 +93,11 @@ export function EngineComposer({
           <IconButton label="Attach image or video" onClick={onAttach}>
             <Paperclip className="h-4 w-4" />
           </IconButton>
-          <IconButton label="Share screen" onClick={onScreen}>
-            <MonitorUp className="h-4 w-4" />
-          </IconButton>
+          {onScreen ? (
+            <IconButton label="Share screen" onClick={onScreen}>
+              <MonitorUp className="h-4 w-4" />
+            </IconButton>
+          ) : null}
           <IconButton label="Record a voice note" onClick={onVoice}>
             <Mic className="h-4 w-4" />
           </IconButton>
@@ -103,12 +106,12 @@ export function EngineComposer({
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <p className="hidden text-[11px] text-muted sm:block">Live tutor · results are not guaranteed</p>
+          <p className="hidden text-xs text-muted sm:block">Live tutor · results are not guaranteed</p>
           {sending ? (
             <button
               type="button"
               onClick={onStop}
-              className="grid h-9 w-9 place-items-center rounded-full bg-baazex/10 text-accent hover:bg-baazex/20"
+              className="grid h-11 w-11 place-items-center sm:h-9 sm:w-9 rounded-full bg-baazex/10 text-accent hover:bg-baazex/20"
               aria-label="Stop generating"
             >
               <Square className="h-3.5 w-3.5 fill-current" />
@@ -117,7 +120,7 @@ export function EngineComposer({
             <button
               type="submit"
               disabled={disabled || !canSend}
-              className="grid h-9 w-9 place-items-center rounded-full bg-baazex text-on-button disabled:bg-line disabled:text-muted"
+              className="grid h-11 w-11 place-items-center sm:h-9 sm:w-9 rounded-full bg-baazex text-on-button disabled:bg-line disabled:text-muted"
               aria-label="Send"
             >
               <SendHorizonal className="h-4 w-4" />
@@ -131,7 +134,7 @@ export function EngineComposer({
 
 function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-baazex/8 hover:text-accent">
+    <button type="button" onClick={onClick} aria-label={label} className="grid h-11 w-11 place-items-center sm:h-8 sm:w-8 rounded-lg text-muted hover:bg-baazex/8 hover:text-accent">
       {children}
     </button>
   )

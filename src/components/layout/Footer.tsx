@@ -1,10 +1,18 @@
 import { Logo } from '@/components/ui/Logo'
+import { useAuth } from '@/context/AuthContext'
 import { BRAND } from '@/assets/brand'
 import { APP_NAME, COMPANY_HOST, COMPANY_NAME, COMPANY_URL, DISCLAIMER } from '@/utils/constants'
-import { ArrowRight, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-const columns = [
+interface FooterLink {
+  to: string
+  label: string
+  /** Only for logged-out visitors, or only after login. */
+  show?: 'guest' | 'member'
+}
+
+const columns: Array<{ title: string; links: FooterLink[] }> = [
   {
     title: 'Academy',
     links: [
@@ -21,15 +29,14 @@ const columns = [
       { to: '/categories', label: 'Categories' },
       { to: '/courses/introduction-to-mcx', label: 'Intro to MCX' },
       { to: '/courses/nsc-and-mcx', label: 'NSC and MCX' },
-      { to: '/courses/risk-management-fundamentals', label: 'Risk management' },
+      { to: '/courses/risk-management-fundamentals', label: 'Risk on MCX Contracts' },
     ],
   },
   {
     title: 'Account',
     links: [
-      { to: '/register', label: 'Create account' },
-      { to: '/login', label: 'Log in' },
-      { to: '/dashboard', label: 'Dashboard' },
+      { to: '/login', label: 'Log in', show: 'guest' },
+      { to: '/dashboard', label: 'Dashboard', show: 'member' },
       { to: '/terms', label: 'Terms' },
       { to: '/privacy', label: 'Privacy' },
     ],
@@ -57,38 +64,35 @@ function contactRows() {
 }
 
 export function Footer() {
+  const { user } = useAuth()
   const contacts = contactRows()
   const socials = (Object.keys(SOCIAL_LABELS) as Array<keyof typeof BRAND.social>)
     .filter((key) => BRAND.social[key])
     .map((key) => ({ label: SOCIAL_LABELS[key], href: BRAND.social[key] }))
 
+  const hasContact = Boolean(contacts.length || COMPANY_URL || socials.length)
+
   return (
     <footer className="relative z-[2] bg-navy text-mist">
       <div className="h-1 bg-gradient-to-r from-bright via-baazex to-sky" />
       <div className="mx-auto max-w-7xl px-4 pt-10 pb-8 sm:px-6 sm:pt-14">
-        <div className="flex flex-col gap-6 rounded-3xl border border-white/10 bg-white/[0.04] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+        <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 sm:p-7">
           <div className="max-w-md">
             <Logo light className="h-14 sm:h-16" />
             <p className="mt-3 text-sm leading-relaxed text-mist/85">
               Structured courses on commodities and Indian markets, with quizzes, certificates and an AI study assistant.
             </p>
           </div>
-          <Link
-            to="/register"
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-baazex px-5 text-sm font-semibold text-on-button shadow-float hover:bg-baazex-600"
-          >
-            Create Free Account <ArrowRight className="h-4 w-4" />
-          </Link>
         </div>
 
         <div className="mt-10 grid grid-cols-3 gap-x-4 gap-y-8 lg:grid-cols-12 lg:gap-10">
           {columns.map((column) => (
             <nav key={column.title} aria-label={column.title} className="lg:col-span-2">
-              <p className="text-[11px] font-bold tracking-[0.16em] text-bright uppercase">{column.title}</p>
-              <ul className="mt-3 space-y-2.5">
-                {column.links.map((link) => (
+              <p className="text-xs font-bold tracking-[0.16em] text-bright uppercase">{column.title}</p>
+              <ul className="mt-2 sm:mt-3 sm:space-y-2.5">
+                {column.links.filter((link) => !link.show || link.show === (user ? 'member' : 'guest')).map((link) => (
                   <li key={link.to}>
-                    <Link to={link.to} className="text-[13px] text-mist/85 hover:text-white sm:text-sm">
+                    <Link to={link.to} className="flex min-h-11 items-center text-[13px] text-mist/85 sm:min-h-0 hover:text-white sm:text-sm">
                       {link.label}
                     </Link>
                   </li>
@@ -98,7 +102,7 @@ export function Footer() {
           ))}
 
           <div className="col-span-3 lg:col-span-6 lg:pl-6">
-            <p className="text-[11px] font-bold tracking-[0.16em] text-bright uppercase">Contact</p>
+            <p className="text-xs font-bold tracking-[0.16em] text-bright uppercase">{hasContact ? 'Contact' : 'Please note'}</p>
             {contacts.length ? (
               <ul className="mt-3 space-y-2.5">
                 {contacts.map((item) => (
@@ -115,9 +119,11 @@ export function Footer() {
                 ))}
               </ul>
             ) : null}
-            <a href={COMPANY_URL} className="mt-3 inline-block text-sm font-semibold text-white hover:underline">
-              www.{COMPANY_HOST}
-            </a>
+            {COMPANY_URL ? (
+              <a href={COMPANY_URL} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-white hover:underline sm:min-h-0">
+                {COMPANY_HOST}
+              </a>
+            ) : null}
             {socials.length ? (
               <div className="mt-4 flex flex-wrap gap-2">
                 {socials.map((item) => (
@@ -133,7 +139,7 @@ export function Footer() {
                 ))}
               </div>
             ) : null}
-            <p className="mt-4 text-xs leading-relaxed text-mist/70">
+            <p className="mt-3 text-xs leading-relaxed text-mist/70">
               Academy support is educational only and cannot provide personal investment advice.
             </p>
           </div>

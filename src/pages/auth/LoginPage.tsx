@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { useAuth } from '@/context/AuthContext'
 import { useToast } from '@/context/ToastContext'
+import type { LoginState } from '@/types'
 import { APP_NAME, DEMO_ADMIN, DEMO_STUDENT } from '@/utils/constants'
 import { isSupabaseEnabled } from '@/services/backend'
 import { isEmail, required, type FieldErrors } from '@/utils/validation'
@@ -14,7 +15,7 @@ export function LoginPage() {
   const { push } = useToast()
   const navigate = useNavigate()
   const location = useLocation()
-  const from = (location.state as { from?: string } | null)?.from
+  const { from, message } = (location.state as LoginState | null) ?? {}
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -52,6 +53,11 @@ export function LoginPage() {
           ? 'Use the email and password for this academy.'
           : 'Use your Academy email and password. Demo accounts are listed below.'}
       </p>
+      {message ? (
+        <p role="status" className="mt-5 rounded-xl border border-bright/40 bg-bright/10 px-4 py-3 text-sm font-semibold text-ink">
+          {message}
+        </p>
+      ) : null}
       <form className="mt-8 space-y-4" onSubmit={onSubmit} noValidate>
         <Input label="Email address" name="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} error={errors.email} />
         <Input label="Password" name="password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} error={errors.password} />
@@ -61,10 +67,10 @@ export function LoginPage() {
         </Button>
       </form>
       <div className="mt-4 flex items-center justify-between text-sm">
-        <Link to="/register" className="font-semibold text-accent">
+        <Link to="/register" state={from ? { from } : undefined} className="inline-flex min-h-11 items-center font-semibold text-accent">
           Create your account
         </Link>
-        <Link to="/forgot-password" className="text-muted hover:text-ink">
+        <Link to="/forgot-password" className="inline-flex min-h-11 items-center text-muted hover:text-ink">
           Forgot password?
         </Link>
       </div>

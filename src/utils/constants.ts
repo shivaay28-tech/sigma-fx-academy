@@ -6,6 +6,9 @@ export const ENGINE_NAME = BRAND.engineName
 export const COMPANY_NAME = BRAND.company
 export const COMPANY_URL = BRAND.url
 export const COMPANY_HOST = BRAND.host
+export const LEGAL_ENTITY = BRAND.legalEntity
+export const REGULATORY_NOTE = BRAND.regulatoryNote
+export const SUPPORT_EMAIL = BRAND.contact.email
 export const PASSING_SCORE = 70
 export const CATALOG_SEED_VERSION = 3
 

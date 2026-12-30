@@ -30,7 +30,7 @@ export function MobileNavigation({ admin = false }: { admin?: boolean }) {
               end={item.to === '/admin' || item.to === '/dashboard'}
               className={({ isActive }) =>
                 cn(
-                  'flex min-h-12 flex-col items-center justify-center gap-1 py-2 text-[10px] font-semibold',
+                  'flex min-h-12 flex-col items-center justify-center gap-1 py-2 text-xs font-semibold',
                   isActive ? 'text-bright' : 'text-mist/60',
                 )
               }

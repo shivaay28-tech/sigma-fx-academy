@@ -9,7 +9,7 @@ const styles: Record<Difficulty, string> = {
 
 export function DifficultyBadge({ level }: { level: Difficulty }) {
   return (
-    <span className={cn('inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide', styles[level])}>
+    <span className={cn('inline-flex rounded-full px-2.5 py-1 text-xs font-semibold tracking-wide', styles[level])}>
       {level}
     </span>
   )

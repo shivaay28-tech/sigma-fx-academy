@@ -1,6 +1,7 @@
 import type { CountryOption } from '@/types'
 
 export const countries: CountryOption[] = [
+  { name: 'India', code: 'IN', dial: '+91' },
   { name: 'United Arab Emirates', code: 'AE', dial: '+971' },
   { name: 'Saudi Arabia', code: 'SA', dial: '+966' },
   { name: 'Kuwait', code: 'KW', dial: '+965' },
@@ -12,7 +13,6 @@ export const countries: CountryOption[] = [
   { name: 'Lebanon', code: 'LB', dial: '+961' },
   { name: 'Iraq', code: 'IQ', dial: '+964' },
   { name: 'Morocco', code: 'MA', dial: '+212' },
-  { name: 'India', code: 'IN', dial: '+91' },
   { name: 'Pakistan', code: 'PK', dial: '+92' },
   { name: 'United Kingdom', code: 'GB', dial: '+44' },
   { name: 'United States', code: 'US', dial: '+1' },

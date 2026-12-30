@@ -13,8 +13,8 @@ export const categories: Category[] = [
   {
     id: 'cat-markets',
     slug: 'nsc-and-mcx',
-    name: 'NSC and MCX',
-    description: 'Compare the spot commodity market (NSC in these lessons) with MCX futures and options, including participants, sessions, and why a rupee quote is not a forex pair.',
+    name: 'Spot Market and MCX',
+    description: 'Compare the spot commodity market, called NSC in these lessons (not the NSE stock exchange), with MCX futures and options, including participants, sessions, and why a rupee quote is not a forex pair.',
     icon: 'globe',
     difficulty: 'Beginner',
     estimatedHours: 3,
